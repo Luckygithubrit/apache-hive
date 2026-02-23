@@ -1,0 +1,184 @@
+connect to Hadoop using these steps 
+1 ) cd C:\hadoopsetup\hadoop-3.2.4\sbin
+2 ) .\start-dfs.cmd
+3 ) ./start-yarn.cmd
+4 ) jps
+5 ) in a separate power shell write ->>>  StartNetworkServer -h 0.0.0.0 and minimize the window
+6 ) cd C:\hive\apache-hive-3.1.2-bin\apache-hive-3.1.2-bin\bin\
+7 ) hive 
+
+****if name node is in safe mode ->>> hdfs dfsadmin -safemode get ,hdfs dfsadmin -safemode leave
+****to terminate any command use ;
+
+***************************COMMANDS #1 & #2 **************************
+
+1 ) create a database - create database if not exists abc;
+
+2 ) adding comment - create database if not exists abc1 comment " this is a sample db";
+
+3 ) display the databases - show databases;
+*by default database is DEFAULT
+
+4 ) LIKE operator - show databases like 'a*';
+
+5 ) describe database database_name;
+
+6 ) drop database database_name;
+
+7 ) create table table_name ( id int, f_name string,l_name string,city string)
+row format delimited
+fields terminated by '|'
+stored as textfile;
+
+8 ) load the data - create a text file and load the data from it 
+load data local inpath "C:\Users\91991\OneDrive\Desktop\hive_sample.txt" into table sample_hive;
+
+9 ) select * from sample_hive;
+10 ) drop table table_name;
+11 ) show tables;
+12 ) use database_name;
+13 ) describe table_name;
+
+*************DDL COMMANDS #3 ***************
+
+1.1 ) create database data1;
+
+use data1;  -----> tables now shall be created in this database 
+
+1.2 ) create table sample1 ( id int);
+
+Now populating this table with values ---> open a txt file 
+
+load data local inpath "C:\Users\91991\OneDrive\Desktop\s1.txt" into  table sample1;
+
+select * from sample1;
+
+2 ) alter command ----> 
+
+alter table sample1 rename to sample_table1;
+
+alter table sample_table1 add columns (name char(10));
+
+3 ) describe command -----> describe sample_table1;
+
+4 ) show command ---> show tables;   show databases;
+
+5 ) truncate command (deleted only the data and not table) ---> truncate table sample_table1;
+
+6 ) drop command ( table and database both can be drop -----> drop table sample_table1;
+
+
+**************complex datatypes #4 **************
+
+
+1 ) ARRAY   2 ) MAP    3 ) STRUCT 
+
+step 1 - create 3 different sample files to understand all three complex datatypes
+
+1 ) ARRAY  - collection of same data type  
+
+create table temperature(sno int,place string,mytemp array<double>)
+> row format delimited
+> fields terminated by '\t'
+> collection items terminated by ',';   ----------------> how array items are separated. keyword we use is 'collection'
+
+load data local inpath "C:\Users\91991\OneDrive\Desktop\array.txt" into table temperature;
+
+select * from temperature;
+
+
+select place,mytemp[0] from temperature;
+
+select place,mytemp[3] from temperature;
+
+
+2 ) MAP
+
+create table tab(city string, gender string, my_map map<int,int>)
+> row format delimited
+> fields terminated by '\t'
+> collection items terminated by ','
+> map keys terminated by ':';
+
+
+load data local inpath "C:\Users\91991\OneDrive\Desktop\map.txt" into table tab;
+
+describe tab;
+
+select * from tab;
+
+select my_map[2022] from tab where city='xy';
+
+select my_map[2022] from tab where city='xy' and gender='male;
+
+
+3 ) STRUCT - collection of different data type
+
+create table struct(name string, city string, info struct<place:string,temp:float>)
+> row format delimited
+> fields terminated by '\t'
+> collection items terminated by ',';
+
+load data local inpath "C:\Users\91991\OneDrive\Desktop\struct.txt" into table struct;
+
+select * from struct;
+
+-----elements of struct will be accessed using dot notation
+
+select info.temp from struct;
+
+select info.place from struct;
+
+
+**************VIEWS**************
+
+
+To simplify the complexities of a larger table into more flat structure ( Work with subset of data instead of entire data)
+
+Provides extra security as we can hide unnecessary details or column with the help of view.
+
+how to create a view?
+
+create table vexample(id int,name string, sal int, dept string)
+row format delimited
+fields terminated by '\t';
+
+load data local inpath "C:\Users\91991\OneDrive\Desktop\view.txt" into table vexample;
+
+describe vexample;
+
+select * from vexample;
+
+NOW CREATE A VIEW OF THIS TABLE BY HIDING ONE COLUMN SALARY
+
+create view viewone as select id,name,dept from vexample;
+
+select * from viewone;
+
+drop view viewone;
+
+
+
+
+
+
+
+
+
+
+
+
+
+     
+
+
+
+
+
+
+
+
+
+
+
+

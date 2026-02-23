@@ -1,0 +1,212 @@
+*******************PARTITIONING******************
+
+Divide the data in such a way that relative data can be stored together. For example divide a particular data country wise or state wise out of entire table.
+
+
+Lets create a table containing states cities and pin code. With partitioning we will divide this table based on different states.
+
+create table states(state string,city string,pin bigint)
+row format delimited
+fields terminated by ',';
+
+load data local inpath 'C:\Users\Dell\Desktop\LPU 23241\INT 312\PPTS\hive\partitioning.txt' into table states;
+
+describe states;
+
+select * from states;
+
+Now states table is my source table for partitioning
+
+create table part(city string,pin bigint)
+partitioned by(state string);
+
+set hive.exec.dynamic.partition.mode=nonstrict;				-property we need to define for partitioning enabling
+
+insert overwrite table part partition(state)
+select city,pin,state from states;
+
+now open a new terminal and check the answer
+now under the default location, data will be available which is
+user/hive/warehouse 
+
+cd C:\hadoopsetup\hadoop-3.2.4\sbin
+Hadoop fs -ls /user/hive/warehouse/part
+hadoop fs -ls "`"/user/hive/warehouse/part/state=Haryana`""
+hadoop fs -cat "`"/user/hive/warehouse/part/state=Haryana/000000_0`""
+
+
+
+
+*****************************BUCKETING*******************************
+
+Similar to  partitioning in hive but with an added functionalities that divide large dataset into more manageable parts called as buckets.
+
+Based on hashing technique i.e. the way to organize the data. We take a hash function - example F(x)%3
+
+create table bucket(id int,name string,salary float)
+row format delimited
+fields terminated by ',';
+
+load data local inpath "C:\Users\91991\OneDrive\Desktop\bucket.txt" into table bucket;
+
+select * from bucket;
+
+set hive.enforce.bucketing=true;   --enables bucketing
+
+create table small_bucket(id int,name string,salary float)     
+>clustered by(id) into 3 buckets
+>row format delimited
+>fields terminated by ',';
+
+
+insert overwrite table small_bucket select * from bucket;  ---insert data into buckets from source table
+
+now open a new terminal and check the answer
+now under the default location, data will be available which is
+user/hive/warehouse 
+
+cd C:\hadoopsetup\hadoop-3.2.4\sbin
+Hadoop fs -ls /user/hive/warehouse/small_bucket
+Hadoop fs -ls /user/hive/warehouse/small_bucket/000000_0
+Hadoop fs -cat /user/hive/warehouse/small_bucket/000000_0
+Hadoop fs -cat /user/hive/warehouse/small_bucket/000001_0
+Hadoop fs -cat /user/hive/warehouse/small_bucket/000002_0
+
+**bucketing done based on the hash function ie why (1,4) and (3,6) and (2,5) are together.
+
+
+
+***********************JOINS************************
+
+
+set hive.auto.convert.join=false;  // perform this before starting the work on joins
+
+create 2 tables and load the data
+
+CREATE TABLE students (
+  id INT,
+  name STRING
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+
+
+CREATE TABLE marks (
+  student_id INT,
+  mark INT
+)
+ROW FORMAT DELIMITED
+FIELDS TERMINATED BY ',';
+
+LOAD DATA LOCAL INPATH "C:\Users\91991\OneDrive\Desktop\Students.csv" INTO TABLE students;
+
+LOAD DATA LOCAL INPATH "C:\Users\91991\OneDrive\Desktop\Marks.csv" INTO TABLE marks;
+
+SELECT * FROM students;
+SELECT * FROM marks;
+
+//inner join 
+SELECT s.id, s.name, m.mark
+FROM students s
+JOIN marks m ON s.id = m.student_id;
+
+// left join
+SELECT s.id, s.name, m.mark
+FROM students s
+LEFT OUTER JOIN marks m ON s.id = m.student_id;
+
+
+//right join
+SELECT s.id, s.name, m.mark
+FROM students s
+RIGHT OUTER JOIN marks m ON s.id = m.student_id;
+
+
+//outer join
+SELECT s.id, s.name, m.mark
+FROM students s
+FULL OUTER JOIN marks m ON s.id = m.student_id;
+
+
+----------------------------------OPERATORS-----------------------------
+
+
+***********ARITHMETIC OPERATORS************
+
+Operators	Description
+A + B	This is used to add A and B.
+A - B	This is used to subtract B from A.
+A * B	This is used to multiply A and B.
+A / B	This is used to divide A and B and returns the quotient of the operands.
+A % B	This returns the remainder of A / B.
+A | B	This is used to determine the bitwise OR of A and B.
+A & B	This is used to determine the bitwise AND of A and B.
+A ^ B	This is used to determine the bitwise XOR of A and B.
+~A	This is used to determine the bitwise NOT of A.
+
+
+select cgpa+1.0 from students;
+
+******************Relational Operators******************
+
+Operator	Description
+A=B	It returns true if A equals B, otherwise false.
+A <> B, A !=B	It returns null if A or B is null; true if A is not equal to B, otherwise false.
+A<B	It returns null if A or B is null; true if A is less than B, otherwise false.
+A>B	It returns null if A or B is null; true if A is greater than B, otherwise false.
+A<=B	It returns null if A or B is null; true if A is less than or equal to B, otherwise false.
+A>=B	It returns null if A or B is null; true if A is greater than or equal to B, otherwise false.
+A IS NULL	It returns true if A evaluates to null, otherwise false.
+A IS NOT NULL	It returns false if A evaluates to null, otherwise true.
+
+
+select regno from students where cgpa>5.0;
+
+----------------------------FUNCTIONS----------------------
+
+Return Type	Operator	Description
+BIGINT	count(*)	It returns the count of the number of rows present in the file.
+DOUBLE	sum(col)	It returns the sum of values.
+DOUBLE	sum(DISTINCT col)	It returns the sum of distinct values.
+DOUBLE	avg(col)	It returns the average of values.
+DOUBLE	avg(DISTINCT col)	It returns the average of distinct values.
+DOUBLE	min(col)	It compares the values and returns the minimum one form it.
+DOUBLE	max(col)	It compares the values and returns the maximum one form it.
+
+
+select count(*) from students;
+select max(cgpa) from students;
+
+
+Return Type	Operator	Description
+INT	length(str)	It returns the length of the string.
+STRING	reverse(str)	It returns the string in reverse order.
+STRING	concat(str1, str2, ...)	It returns the concatenation of two or more strings.
+STRING	substr(str, start_index)	It returns the substring from the string based on the provided starting index.
+STRING	substr(str, int start, int length)	It returns the substring from the string based on the provided starting index and length.
+STRING	upper(str)	It returns the string in uppercase.
+STRING	lower(str)	It returns the string in lowercase.
+STRING	trim(str)	It returns the string by removing whitespaces from both the ends.
+STRING	ltrim(str)	It returns the string by removing whitespaces from left-hand side.
+TRING	rtrim(str)	It returns the string by removing whitespaces from right-hand side.
+
+select regno,upper(fname) from students;
+
+
+--------------------------GROUP BY---------------
+
+select section, avg(cgpa) from student group by section;
+
+---------------------- Having--------
+
+select section,avg(cgpa) from student group by section having cgpa>5.00;
+
+------------------ORDER By---------------
+
+select regno,name,cgpa from student order by cgpa;
+select regno,name,cgpa from student order by cgpa desc;
+
+----------------SORT BY-------------------
+
+select * from student sort by cgpa desc;
+

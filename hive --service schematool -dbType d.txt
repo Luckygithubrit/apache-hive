@@ -1,0 +1,102 @@
+hive --service schematool -dbType derby -initSchema
+
+hive:
+1)start haddop
+2)jps
+3)StartNetworkServer -h 0.0.0.0
+minimize the window
+4)open new cd path of hive
+5)hive
+
+
+
+1)create database abc;
+2)show databases;
+3)use lucky (or) load data inpath 'path' overwrite into table lucky;
+4)select * from lucky;
+5)desc lucky;
+
+1)if you want coloumn names
+select a,b from lucky;
+
+agrigate functions(sum,avg,min,max,count)
+select sum(salary) from lucky;
+
+limit:
+
+select * from lucky limit 5;
+
+create table :
+
+create table lucky(id int,name string,sec string);
+ 
+as:
+create table lucky1 as select id int,name string,sec string from lucky;
+
+rename:
+
+alter table lucky rename to luc;
+
+like:
+create table abc like lucky;(it will create table same schema but not data)
+
+orderby:
+
+select * from lucky order by id desc;
+
+sortby:
+select * from lucky sortby name desc;
+
+partioning:
+
+create table lucky(id int,name string,sec string);
+row format delimited
+fields terminated by ',';
+
+load data localpath' 'into table lucky;
+
+distinct:
+
+select distinct name from lucky;
+
+portioning:
+
+create table lucky(id int,name string,sec string) partitioned by(sec string);
+
+insert data:
+
+insert overwrite part partition(sec) select* from lucky;
+
+desc formatted part;
+
+alter:
+
+alter table lucky add column(id int);
+
+change position and name:
+
+alter table lucky change column sec sec string after pname;
+
+change column name:
+
+alter table lucky change column id id1 string ;
+
+bucketing:
+
+if bucket is set to false
+
+set hive.enforce.bucketing=true
+
+create bucketing table:
+create table lucky(id int,name string,sec string) clustred by(id) into 2 buckets
+row format delimited
+field terminated by ',';
+
+from lucky insert overwrite table luckb select name,id,secc]]u
+
+describe formatted luckb;
+ 
+
+
+
+ 
